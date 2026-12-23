@@ -887,21 +887,31 @@
     function stepAutoPlay(ts) {
       autoRafId = null;
       if (prefersReducedMotion()) return;
-      if (inHero && !scrubbing && !keyboardFocused) {
+      if (inHero && !scrubbing && !keyboardFocused && !document.hidden) {
         if (!lastAutoTs) {
           lastAutoTs = ts;
-        } else if (ts - lastAutoTs >= 42) {
-          var steps = Math.min(4, Math.floor((ts - lastAutoTs) / 42));
-          lastAutoTs += steps * 42;
-          var nextFrame = currentFrame + steps;
-          if (nextFrame > TOTAL_FRAMES) nextFrame = nextFrame % (TOTAL_FRAMES + 1);
-          applyFrame(nextFrame, true);
+        } else {
+          var elapsed = ts - lastAutoTs;
+          // Discard time spent while tab was backgrounded or throttled — never catch up in a fast burst
+          if (elapsed > 250) {
+            lastAutoTs = ts;
+          } else if (elapsed >= 42) {
+            var steps = Math.min(2, Math.floor(elapsed / 42));
+            lastAutoTs = ts - (elapsed % 42);
+            var nextFrame = currentFrame + steps;
+            if (nextFrame > TOTAL_FRAMES) nextFrame = nextFrame % (TOTAL_FRAMES + 1);
+            applyFrame(nextFrame, true);
+          }
         }
       } else {
-        lastAutoTs = ts;
+        lastAutoTs = 0;
       }
       autoRafId = global.requestAnimationFrame(stepAutoPlay);
     }
+
+    document.addEventListener('visibilitychange', function () {
+      lastAutoTs = 0;
+    });
 
     function startAutoPlay() {
       if (prefersReducedMotion() || autoRafId) return;
