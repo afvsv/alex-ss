@@ -316,6 +316,11 @@ window.PORTFOLIO_CONFIG = {
     },
     ctaHref: 'mailto:vanyaslavskiy@gmail.com',
     emailAddress: 'vanyaslavskiy@gmail.com',
+    additionalEmailsLabel: { en: 'Additional emails', ru: 'Дополнительные почты' },
+    additionalEmails: [
+      'slavskijivan@gmail.com',
+      'aleksandrovnasvetlana621@gmail.com'
+    ],
     telegramHandle: '@jirartolstiy',
     telegramHref: 'https://t.me/jirartolstiy',
     telegramLabel: { en: 'Telegram', ru: 'Telegram' },

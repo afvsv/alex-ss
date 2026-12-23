@@ -1977,6 +1977,56 @@ html[data-theme="dark"] .nle-clip--accent.is-active {
   color: var(--ink-muted);
 }
 
+/* Additional / Backup Emails below primary email */
+.contact-extra-emails {
+  margin-top: 2px;
+  padding-left: 58px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contact-extra-emails[hidden] {
+  display: none;
+}
+
+.contact-extra-emails-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contact-extra-email-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.contact-extra-email-link {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  color: var(--ink-secondary);
+  border-bottom: 1px solid transparent;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: color var(--dur-ui) ease, border-color var(--dur-ui) ease;
+}
+
+.contact-extra-email-link:hover {
+  color: var(--ink-primary);
+  border-bottom-color: var(--ink-primary);
+}
+
+.copy-icon-btn--sm {
+  width: 36px;
+  height: 36px;
+}
+
 /* Footer Colophon */
 .colophon {
   margin-top: 56px;
@@ -2377,8 +2427,14 @@ dialog.lightbox.is-closing::backdrop {
     overflow-wrap: anywhere;
   }
 
-  .copy-email-status {
+  .copy-email-status,
+  .contact-extra-emails {
     padding-left: 48px;
+  }
+
+  .contact-extra-email-link {
+    font-size: 13px;
+    line-height: 20px;
   }
 }
 

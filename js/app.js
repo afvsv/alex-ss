@@ -1750,6 +1750,14 @@
     applyEmailLinkAttrs(document.getElementById('contact-email-link'), fullEmailHref);
     applyEmailLinkAttrs(document.getElementById('contact-email-icon-link'), fullEmailHref);
 
+    var extraLinks = document.querySelectorAll('#contact-extra-emails-list [data-extra-email]');
+    for (var e = 0; e < extraLinks.length; e++) {
+      var addr = extraLinks[e].getAttribute('data-extra-email');
+      if (addr) {
+        applyEmailLinkAttrs(extraLinks[e], buildEmailComposeHref(addr, subjectText));
+      }
+    }
+
     var tgBase = contact.telegramHref || 'https://t.me/jirartolstiy';
     var tgHref = subjectText
       ? tgBase + '?text=' + encodeURIComponent('Hi Alex, interested in ' + subjectText)
@@ -2041,6 +2049,67 @@
     var emailLink = document.getElementById('contact-email-link');
     if (emailLink && contact.emailAddress) {
       emailLink.textContent = contact.emailAddress;
+    }
+
+    // Additional / backup emails below primary email
+    var extraBlock = document.getElementById('additional-emails-block');
+    var extraList = document.getElementById('contact-extra-emails-list');
+    var extraEmails = Array.isArray(contact.additionalEmails) ? contact.additionalEmails : [];
+    setText('contact-extra-emails-label', localize(contact.additionalEmailsLabel, lang) || 'Additional emails');
+    if (extraBlock && extraList) {
+      extraList.textContent = '';
+      extraBlock.hidden = extraEmails.length === 0;
+      var copyBtnTitle = localize(contact.copyEmailLabel, lang) || 'Copy email';
+      for (var ae = 0; ae < extraEmails.length; ae++) {
+        (function (addr) {
+          var li = document.createElement('li');
+          li.className = 'contact-extra-email-item';
+
+          var a = document.createElement('a');
+          a.className = 'contact-extra-email-link';
+          a.setAttribute('data-extra-email', addr);
+          a.textContent = addr;
+          li.appendChild(a);
+
+          var cBtn = document.createElement('button');
+          cBtn.type = 'button';
+          cBtn.className = 'copy-icon-btn copy-icon-btn--sm';
+          cBtn.setAttribute('aria-label', copyBtnTitle + ': ' + addr);
+          cBtn.setAttribute('title', copyBtnTitle);
+
+          var docSpan = document.createElement('span');
+          docSpan.className = 'copy-icon copy-icon--doc';
+          docSpan.setAttribute('aria-hidden', 'true');
+          var docSvg = createSvgEl('svg', {
+            viewBox: '0 0 24 24', width: 15, height: 15, fill: 'none',
+            stroke: 'currentColor', 'stroke-width': '1.75',
+            'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+          });
+          docSvg.appendChild(createSvgEl('rect', { x: 9, y: 9, width: 11, height: 11, rx: 2 }));
+          docSvg.appendChild(createSvgEl('path', { d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1' }));
+          docSpan.appendChild(docSvg);
+
+          var chkSpan = document.createElement('span');
+          chkSpan.className = 'copy-icon copy-icon--check';
+          chkSpan.setAttribute('aria-hidden', 'true');
+          var chkSvg = createSvgEl('svg', {
+            viewBox: '0 0 24 24', width: 15, height: 15, fill: 'none',
+            stroke: 'currentColor', 'stroke-width': '2.1',
+            'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+          });
+          chkSvg.appendChild(createSvgEl('path', { d: 'M5 12.5L10 17.5L19 7.5' }));
+          chkSpan.appendChild(chkSvg);
+
+          cBtn.appendChild(docSpan);
+          cBtn.appendChild(chkSpan);
+          cBtn.addEventListener('click', function () {
+            copyEmailWithFeedback(addr, cBtn, a);
+          });
+          li.appendChild(cBtn);
+
+          extraList.appendChild(li);
+        })(extraEmails[ae]);
+      }
     }
 
     if (selectedTierId) {
@@ -2450,67 +2519,77 @@
     return ok;
   }
 
-  function selectVisibleEmail() {
-    var emailEl = document.getElementById('contact-email-link');
-    if (!emailEl || !global.getSelection || !document.createRange) return;
+  function selectElementText(el) {
+    if (!el || !global.getSelection || !document.createRange) return;
     try {
       var range = document.createRange();
-      range.selectNodeContents(emailEl);
+      range.selectNodeContents(el);
       var sel = global.getSelection();
       sel.removeAllRanges();
       sel.addRange(range);
     } catch (_err) {}
   }
 
+  function copyEmailWithFeedback(email, btn, fallbackTextEl) {
+    var cfg = getConfig();
+    var contact = (cfg && cfg.contact) || {};
+    var statusEl = document.getElementById('copy-email-status');
+    var copiedText = localize(contact.copiedLabel, currentLang) || 'Copied';
+    var copyLabel = localize(contact.copyEmailLabel, currentLang) || 'Copy email';
+    var manualText = localize(contact.copyManualLabel, currentLang) || 'Copy manually';
+
+    function showSuccess() {
+      btn.classList.add('is-copied');
+      btn.setAttribute('aria-label', copiedText);
+      btn.setAttribute('title', copiedText);
+      if (statusEl) statusEl.textContent = copiedText + ': ' + email;
+
+      if (btn._copyResetTimer) global.clearTimeout(btn._copyResetTimer);
+      btn._copyResetTimer = global.setTimeout(function () {
+        btn.classList.remove('is-copied');
+        btn.setAttribute('aria-label', copyLabel + ': ' + email);
+        btn.setAttribute('title', copyLabel);
+        btn._copyResetTimer = null;
+      }, 1600);
+
+      if (copyResetTimer) global.clearTimeout(copyResetTimer);
+      copyResetTimer = global.setTimeout(function () {
+        if (statusEl) statusEl.textContent = '';
+        copyResetTimer = null;
+      }, 1600);
+    }
+
+    function showFailure() {
+      btn.classList.remove('is-copied');
+      selectElementText(fallbackTextEl || document.getElementById('contact-email-link'));
+      if (statusEl) statusEl.textContent = manualText;
+      if (copyResetTimer) global.clearTimeout(copyResetTimer);
+      copyResetTimer = global.setTimeout(function () {
+        if (statusEl) statusEl.textContent = '';
+        copyResetTimer = null;
+      }, 3200);
+    }
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(email).then(showSuccess).catch(function () {
+        if (fallbackCopy(email)) showSuccess();
+        else showFailure();
+      });
+    } else {
+      if (fallbackCopy(email)) showSuccess();
+      else showFailure();
+    }
+  }
+
   function bindCopyEmail() {
     var btn = document.getElementById('copy-email-btn');
-    var statusEl = document.getElementById('copy-email-status');
     if (!btn) return;
 
     btn.addEventListener('click', function () {
       var cfg = getConfig();
       var contact = (cfg && cfg.contact) || {};
       var email = contact.emailAddress || 'vanyaslavskiy@gmail.com';
-      var copiedText = localize(contact.copiedLabel, currentLang) || 'Copied';
-      var copyLabel = localize(contact.copyEmailLabel, currentLang) || 'Copy email';
-      var manualText = localize(contact.copyManualLabel, currentLang) || 'Copy manually';
-
-      function showSuccess() {
-        btn.classList.add('is-copied');
-        btn.setAttribute('aria-label', copiedText);
-        btn.setAttribute('title', copiedText);
-        if (statusEl) statusEl.textContent = copiedText;
-
-        if (copyResetTimer) global.clearTimeout(copyResetTimer);
-        copyResetTimer = global.setTimeout(function () {
-          btn.classList.remove('is-copied');
-          btn.setAttribute('aria-label', copyLabel);
-          btn.setAttribute('title', copyLabel);
-          if (statusEl) statusEl.textContent = '';
-          copyResetTimer = null;
-        }, 1600);
-      }
-
-      function showFailure() {
-        btn.classList.remove('is-copied');
-        selectVisibleEmail();
-        if (statusEl) statusEl.textContent = manualText;
-        if (copyResetTimer) global.clearTimeout(copyResetTimer);
-        copyResetTimer = global.setTimeout(function () {
-          if (statusEl) statusEl.textContent = '';
-          copyResetTimer = null;
-        }, 3200);
-      }
-
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        navigator.clipboard.writeText(email).then(showSuccess).catch(function () {
-          if (fallbackCopy(email)) showSuccess();
-          else showFailure();
-        });
-      } else {
-        if (fallbackCopy(email)) showSuccess();
-        else showFailure();
-      }
+      copyEmailWithFeedback(email, btn, document.getElementById('contact-email-link'));
     });
   }
 
