@@ -16,6 +16,7 @@
   --bg-canvas: #E8EAEE;
   --bg-surface: #F3F4F6;
   --bg-surface-alt: #DFE2E7;
+  --bg-surface-recessed: rgba(20, 22, 25, 0.045);
   --bg-media-dark: #111214;
   --bg-topbar: rgba(232, 234, 238, 0.9);
 
@@ -96,6 +97,7 @@ html[data-theme="dark"] {
   --bg-canvas: #080707;
   --bg-surface: #141313;
   --bg-surface-alt: #1B1918;
+  --bg-surface-recessed: rgba(0, 0, 0, 0.22);
   --bg-media-dark: #0A0909;
   --bg-topbar: rgba(8, 7, 7, 0.88);
 
@@ -1824,32 +1826,48 @@ html[data-theme="dark"] .nle-clip--accent.is-active {
   gap: 16px;
 }
 
-/* Direct Selectable Contact Channels (Right Column) */
+/* Direct Selectable Contact Channels (Right Column — Studio Matte Panels) */
 .contact-channels {
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  padding-top: 8px;
+  gap: 14px;
+  padding-top: 4px;
 }
 
-.contact-channel-group {
+.contact-card {
+  border-radius: 14px;
+  border: 1px solid var(--line-subtle);
+  background-color: var(--bg-surface);
+  overflow: hidden;
+  transition: border-color var(--dur-ui) ease;
+}
+
+.contact-card:hover {
+  border-color: var(--line-strong);
+}
+
+.contact-card-primary {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
 }
 
-.contact-channel {
+.contact-channel-main {
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+  flex: 1;
 }
 
 .contact-channel-icon {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-btn);
   border: 1px solid var(--line-subtle);
-  background-color: var(--bg-surface);
+  background-color: var(--bg-surface-alt);
   color: var(--ink-primary);
   display: grid;
   place-items: center;
@@ -1864,7 +1882,7 @@ html[data-theme="dark"] .nle-clip--accent.is-active {
 
 .contact-channel-icon:hover {
   border-color: var(--line-strong);
-  background-color: var(--bg-surface-alt);
+  background-color: var(--bg-surface);
 }
 
 .contact-channel-icon:active {
@@ -1876,6 +1894,7 @@ html[data-theme="dark"] .nle-clip--accent.is-active {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  flex: 1;
 }
 
 .contact-channel-label {
@@ -1892,17 +1911,18 @@ html[data-theme="dark"] .nle-clip--accent.is-active {
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+  min-width: 0;
 }
 
 .contact-channel-value {
   font-family: var(--font-body);
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 18px;
+  line-height: 24px;
   font-weight: 500;
   color: var(--ink-primary);
   border-bottom: 1px solid transparent;
   transition: border-color var(--dur-ui) ease, color var(--dur-ui) ease;
-  word-break: break-word;
+  overflow-wrap: anywhere;
   user-select: text;
   -webkit-user-select: text;
 }
@@ -1911,14 +1931,15 @@ html[data-theme="dark"] .nle-clip--accent.is-active {
   border-bottom-color: var(--ink-primary);
 }
 
-/* Fixed 44x44 Copy Icon Button (zero layout shift on morph) */
+/* Uniform 38x38 Right-Aligned Action & Copy Buttons */
+.contact-action-btn,
 .copy-icon-btn {
   position: relative;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-btn);
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
   border: 1px solid var(--line-subtle);
-  background-color: var(--bg-surface);
+  background-color: var(--bg-surface-alt);
   color: var(--ink-secondary);
   display: grid;
   place-items: center;
@@ -1931,11 +1952,13 @@ html[data-theme="dark"] .nle-clip--accent.is-active {
     transform var(--dur-press) var(--ease-press);
 }
 
+.contact-action-btn:hover,
 .copy-icon-btn:hover {
   border-color: var(--line-strong);
   color: var(--ink-primary);
 }
 
+.contact-action-btn:active,
 .copy-icon-btn:active {
   transform: scale(0.96);
 }
@@ -1969,49 +1992,53 @@ html[data-theme="dark"] .nle-clip--accent.is-active {
   transform: scale(1);
 }
 
-.copy-email-status {
-  min-height: 20px;
-  padding-left: 58px;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--ink-muted);
-}
-
-/* Additional / Backup Emails below primary email */
-.contact-extra-emails {
-  margin-top: 2px;
-  padding-left: 58px;
+/* Recessed Footer Inside Email Card for Additional Emails */
+.contact-card-sub {
+  background-color: var(--bg-surface-recessed);
+  border-top: 1px solid var(--line-subtle);
+  padding: 12px 18px 14px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.contact-extra-emails[hidden] {
+.contact-card-sub[hidden] {
   display: none;
+}
+
+.contact-card-sub-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
 }
 
 .contact-extra-emails-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .contact-extra-email-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 12px;
   min-width: 0;
 }
 
 .contact-extra-email-link {
   font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 22px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 400;
   color: var(--ink-secondary);
   border-bottom: 1px solid transparent;
   overflow-wrap: anywhere;
+  min-width: 0;
   user-select: text;
   -webkit-user-select: text;
   transition: color var(--dur-ui) ease, border-color var(--dur-ui) ease;
@@ -2023,8 +2050,24 @@ html[data-theme="dark"] .nle-clip--accent.is-active {
 }
 
 .copy-icon-btn--sm {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--ink-muted);
+}
+
+.copy-icon-btn--sm:hover {
+  background-color: var(--bg-surface-alt);
+  color: var(--ink-primary);
+}
+
+.copy-email-status {
+  min-height: 18px;
+  padding-left: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ink-muted);
 }
 
 /* Footer Colophon */
@@ -2384,8 +2427,8 @@ dialog.lightbox.is-closing::backdrop {
   }
 
   .contact-channel-value {
-    font-size: 18px;
-    line-height: 26px;
+    font-size: 16px;
+    line-height: 22px;
   }
 
   .colophon {
@@ -2393,7 +2436,7 @@ dialog.lightbox.is-closing::backdrop {
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 420px) {
   :root {
     --gutter: 16px;
   }
@@ -2412,29 +2455,43 @@ dialog.lightbox.is-closing::backdrop {
     text-align: center;
   }
 
-  .contact-channel {
-    gap: 10px;
+  .contact-card-primary {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .contact-channel-main {
+    gap: 9px;
   }
 
   .contact-channel-icon {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .contact-action-btn,
+  .copy-icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .copy-icon-btn--sm {
+    width: 30px;
+    height: 30px;
   }
 
   .contact-channel-value {
-    font-size: 15px;
-    line-height: 22px;
-    overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 19px;
   }
 
-  .copy-email-status,
-  .contact-extra-emails {
-    padding-left: 48px;
+  .contact-card-sub {
+    padding: 11px 12px 12px;
   }
 
   .contact-extra-email-link {
-    font-size: 13px;
-    line-height: 20px;
+    font-size: 12.5px;
+    line-height: 18px;
   }
 }
 

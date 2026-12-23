@@ -1762,7 +1762,7 @@
     var tgHref = subjectText
       ? tgBase + '?text=' + encodeURIComponent('Hi Alex, interested in ' + subjectText)
       : tgBase;
-    var tgIds = ['contact-tg-cta', 'contact-tg-link', 'contact-tg-icon-link'];
+    var tgIds = ['contact-tg-cta', 'contact-tg-link', 'contact-tg-icon-link', 'contact-tg-action-link'];
     for (var i = 0; i < tgIds.length; i++) {
       var tgEl = document.getElementById(tgIds[i]);
       if (tgEl) tgEl.setAttribute('href', tgHref);
@@ -2068,7 +2068,14 @@
           var a = document.createElement('a');
           a.className = 'contact-extra-email-link';
           a.setAttribute('data-extra-email', addr);
-          a.textContent = addr;
+          var atIdx = addr.indexOf('@');
+          if (atIdx > 0) {
+            a.appendChild(document.createTextNode(addr.slice(0, atIdx)));
+            a.appendChild(document.createElement('wbr'));
+            a.appendChild(document.createTextNode(addr.slice(atIdx)));
+          } else {
+            a.textContent = addr;
+          }
           li.appendChild(a);
 
           var cBtn = document.createElement('button');
