@@ -1,0 +1,6 @@
+# Local agent workspace files (not part of published site)
+AGENTS.md
+CONTEXT.md
+assets/avatar-placeholder.svg
+.DS_Store
+Thumbs.db
